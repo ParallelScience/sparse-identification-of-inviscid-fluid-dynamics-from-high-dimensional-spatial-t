@@ -1,0 +1,38 @@
+\documentclass[twocolumn]{aastex631}
+
+\usepackage{amsmath}
+\usepackage{multirow}
+\usepackage{natbib}
+\usepackage{graphicx} 
+\usepackage{aas_macros}
+
+\begin{document}
+
+\subsection{Dataset}
+The dataset utilized in this study comprises ten discrete time slices of a three-dimensional fluid system. The system is defined on a $128^3$ periodic grid, with a spatial resolution of $\Delta x = \Delta y = \Delta z = 1/128$. Each time slice contains four primary scalar fields: density ($\rho$) and the three components of velocity ($v_x, v_y, v_z$). The raw data was loaded from a NumPy array with dimensions $(10, 4, 128, 128, 128)$, corresponding to (time, variables, x-dimension, y-dimension, z-dimension).
+
+\subsection{Data preprocessing and derivative computation}
+To prepare the data for equation discovery, spatial and temporal derivatives were computed for each variable. For spatial derivatives, a second-order central finite difference scheme was employed, accounting for the periodic boundary conditions of the grid. This involved calculating first-order derivatives (e.g., $\partial \rho / \partial x$, $\partial v_x / \partial y$) and second-order derivatives (e.g., $\partial^2 \rho / \partial x^2$, $\partial^2 v_x / \partial y^2$, including mixed derivatives) for all four variables. Additionally, common physical operators such as the divergence of velocity ($\nabla \cdot \mathbf{v} = \partial v_x / \partial x + \partial v_y / \partial y + \partial v_z / \partial z$) and the Laplacian ($\nabla^2 \phi = \partial^2 \phi / \partial x^2 + \partial^2 \phi / \partial y^2 + \partial^2 \phi / \partial z^2$) were derived.
+
+Temporal derivatives for each variable ($\partial \rho / \partial t, \partial v_x / \partial t, \partial v_y / \partial t, \partial v_z / \partial t$) were computed using a second-order central finite difference scheme across the available time slices. Due to the use of central differences, the first and last time slices were excluded from the temporal derivative computation, resulting in eight usable time points for the target variables. As the physical time step ($\Delta t$) between slices was not provided, it was initially assumed to be $\Delta t = 1$. The coefficients discovered by the regression algorithm were subsequently rescaled by the true physical time step, which was implicitly determined from the identified equations.
+
+\subsection{Feature library construction}
+A comprehensive library of candidate terms, denoted as $\mathbf{\Theta}$, was constructed to represent potential components of the governing partial differential equations. This library included:
+\begin{itemize}
+    \item The original variables: $\rho, v_x, v_y, v_z$.
+    \item All computed first-order and second-order spatial derivatives.
+    \item Polynomial terms up to the second degree, such as $\rho^2, v_x^2, v_x v_y$.
+    \item Non-linear cross-terms, including advection terms (e.g., $v_x \partial v_x / \partial x, v_y \partial v_x / \partial y, v_z \partial v_x / \partial z$) and divergence couplings (e.g., $\rho \nabla \cdot \mathbf{v}$).
+\end{itemize}
+For each spatial point and each usable time slice, the values of these candidate features were flattened into rows of the feature matrix $\mathbf{\Theta}$. Correspondingly, the computed temporal derivatives for each variable were flattened into a target vector $\dot{\mathbf{X}}$. The columns of the feature matrix $\mathbf{\Theta}$ were scaled to ensure numerical stability and fair application of regularization during the sparse regression process.
+
+\subsection{Sparse identification of nonlinear dynamics}
+The Sparse Identification of Nonlinear Dynamics (SINDy) framework was employed to discover the governing equations for each of the four variables. This involved applying sparse regression to identify the most parsimonious set of terms from the constructed feature library that best describe the temporal evolution of each variable. The SINDy algorithm was implemented using Ridge regression with iterative hard thresholding. For each target variable ($\partial \rho / \partial t, \partial v_x / \partial t, \partial v_y / \partial t, \partial v_z / \partial t$), the algorithm systematically explored different levels of sparsity by varying a regularization parameter. The optimal model for each variable was selected by minimizing the Bayesian Information Criterion (BIC), which balances model fit with model complexity, favoring simpler models that adequately explain the data.
+
+\subsection{Model evaluation and forward prediction}
+The performance of the discovered equations was rigorously evaluated using several quantitative metrics. The Coefficient of Determination ($R^2$) was used to quantify the proportion of variance in the temporal derivative explained by the model, while the Mean Squared Error (MSE) measured the average magnitude of the prediction errors. Residual analysis was also performed, including scatter plots of predicted versus actual temporal derivatives and histograms of the residuals, to assess the models' fit and identify any systematic biases.
+
+To test the predictive power and spatial generalization of the discovered equations, a forward numerical integration was performed. Starting from the spatial fields at time $t=1$, the discovered partial differential equations were used to predict the state of the system at time $t=2$. A first-order Euler integration scheme was utilized for this prediction. The predicted spatial fields were then quantitatively compared against the true data at $t=2$ using MSE, and qualitatively assessed through visual inspection of 2D cross-sectional slices and absolute error maps.
+
+\end{document}
+                

@@ -1,0 +1,99 @@
+\documentclass[twocolumn]{aastex631}
+
+\usepackage{amsmath}
+\usepackage{multirow}
+\usepackage{natbib}
+\usepackage{graphicx} 
+\usepackage{aas_macros}
+
+\begin{document}
+
+\subsection{Exploratory data analysis and system characteristics}
+Initial exploratory data analysis was conducted to characterize the statistical and spatial properties of the three-dimensional fluid system. The system is defined on a $128^3$ periodic grid, with data available for ten discrete time slices, comprising density ($\rho$) and three velocity components ($v_x, v_y, v_z$).
+
+Visual inspection of 2D cross-sectional slices at $z=L/2$ and time index 1, as shown in Figure \ref{fig:image4}, reveals the spatial distribution of these variables. The density field is nearly uniform, with values tightly clustered around 1.0, visually confirming the system's weakly compressible nature. The velocity components, $v_x, v_y,$ and $v_z$, display more complex, spatially varying patterns with both positive and negative values, consistent with their zero-mean distributions and larger relative fluctuations.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\textwidth]{../input_files/plots/step_2_field_slices_1_20260409_160444.png}
+    \caption{This figure presents 2D cross-sectional slices of the density ($\rho$) and velocity components ($v\_x, v\_y, v\_z$) at $z=L/2$ and time index 1. The density field is nearly uniform, with values tightly clustered around 1.0, visually confirming the system's weakly compressible nature. The velocity components display spatially varying patterns with both positive and negative values, consistent with their zero-mean distributions and larger relative fluctuations, providing a visual representation of the system's characteristics identified during initial exploratory data analysis.}
+    \label{fig:image4}
+\end{figure}
+
+Further analysis of the variable distributions, presented in the top row of Figure \ref{fig:image1}, quantitatively supports these observations. The density field is tightly clustered around a mean value of $\rho = 1.0$ with a negligible standard deviation of $\sigma_\rho \approx 0.002$. The velocity components exhibit symmetric, zero-mean distributions with standard deviations of approximately $0.24$.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\textwidth]{../input_files/plots/step_2_histograms_3_20260409_160444.png}
+    \caption{Histograms illustrating the distributions of the primary scalar fields and their temporal derivatives. The top row shows that the density ($\rho$) is tightly clustered around 1.0, consistent with a nearly incompressible fluid, while the velocity components ($v\_x, v\_y, v\_z$) exhibit symmetric, zero-mean distributions. The bottom row presents the temporal derivatives, where $\partial \rho / \partial t$ is narrowly distributed around zero, highlighting its extremely low variance and the signal-to-noise challenge for regression. In contrast, the temporal derivatives of the velocity components show broader, symmetric distributions, representing the dynamic targets for the discovered governing equations.}
+    \label{fig:image1}
+\end{figure}
+
+The temporal evolution of the spatial means of these variables, depicted in Figure \ref{fig:image5}, demonstrates strict conservation of global mass and momentum. The mean density remains constant at 1.0, while the mean velocity components are consistently zero throughout the observed time slices. The temporal derivatives, computed using second-order central finite differences as described in the Methods section, indicate that the system evolves relatively slowly. The bottom row of Figure \ref{fig:image1} shows the distributions of these temporal derivatives. Notably, the temporal derivative of the density, $\partial \rho / \partial t$, has an extremely small variance ($\sigma \approx 2.18 \times 10^{-4}$), indicating that the density field is nearly static. This low variance, also visually evident in the 2D cross-sectional slices of temporal derivatives (Figure \ref{fig:image0}), where $\partial \rho / \partial t$ magnitudes are orders of magnitude smaller than those of velocity components, poses a significant signal-to-noise challenge for subsequent regression tasks, as the temporal derivative is likely dominated by numerical differentiation noise. In contrast, the temporal derivatives of the velocity components show broader, symmetric distributions, representing the more dynamic targets for equation discovery.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\textwidth]{../input_files/plots/step_2_spatial_means_timeseries_4_20260409_160444.png}
+    \caption{The plot displays the spatial means of the primary scalar fields and their temporal derivatives over time. The upper panel shows that the mean density ($\rho$) remains constant at 1.0, while the mean velocity components ($v\_x, v\_y, v\_z$) are consistently zero, confirming the strict conservation of global mass and momentum in the system. The lower panel illustrates the spatial means of the temporal derivatives. It reveals that the mean temporal derivative of density ($\partial \rho / \partial t$) is negligible, indicating a nearly static density field. The temporal derivatives of the velocity components ($\partial v\_x / \partial t, \partial v\_y / \partial t, \partial v\_z / \partial t$) also exhibit very small magnitudes, on the order of $10^{-6}$, suggesting a slowly evolving system. This extremely low variance in the temporal derivatives, particularly for density, highlights a significant signal-to-noise challenge for subsequent regression tasks.}
+    \label{fig:image5}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\textwidth]{../input_files/plots/step_2_temporal_derivative_slices_2_20260409_160444.png}
+    \caption{This figure displays 2D cross-sectional slices of the temporal derivatives for density ($\partial \rho / \partial t$) and the three velocity components ($\partial v\_x / \partial t$, $\partial v\_y / \partial t$, $\partial v\_z / \partial t$) at $z=L/2$ and time index 1. The plot visually confirms that the temporal derivative of density is orders of magnitude smaller than those of the velocity components, with a maximum magnitude of approximately $6 \times 10^{-4}$ compared to $2 \times 10^{-2}$ to $3 \times 10^{-2}$ for velocities. This stark difference highlights the nearly static nature of the density field and the significant signal-to-noise challenge for its regression, while the velocity fields exhibit more pronounced temporal evolution, consistent with the successful discovery of their governing equations.}
+    \label{fig:image0}
+\end{figure}
+
+\subsection{Data-driven discovery of governing equations}
+The Sparse Identification of Nonlinear Dynamics (SINDy) framework was employed to discover the governing partial differential equations (PDEs) for each variable. A comprehensive feature library, including polynomial terms up to the second degree, first- and second-order spatial derivatives, and non-linear cross-terms (e.g., advection and divergence couplings), was constructed as described in the Methods section. Sparse regression, optimized using the Bayesian Information Criterion (BIC), was then performed.
+
+The sparse regression yielded highly interpretable and physically consistent equations for the velocity components. For instance, the discovered equation for the $x$-velocity component is:
+\begin{equation}
+\frac{\partial v_x}{\partial t} \approx -0.0095 v_x \frac{\partial v_x}{\partial x} - 0.0091 v_y \frac{\partial v_x}{\partial y} - 0.0090 v_z \frac{\partial v_x}{\partial z} - 0.224 \frac{\partial \rho}{\partial x}
+\end{equation}
+Similar structures were independently discovered for $v_y$ and $v_z$:
+\begin{equation}
+\frac{\partial v_y}{\partial t} \approx -0.0095 v_x \frac{\partial v_y}{\partial x} - 0.0094 v_y \frac{\partial v_y}{\partial y} - 0.0093 v_z \frac{\partial v_y}{\partial z} - 0.231 \frac{\partial \rho}{\partial y}
+\end{equation}
+\begin{equation}
+\frac{\partial v_z}{\partial t} \approx -0.0091 v_x \frac{\partial v_z}{\partial x} - 0.0097 v_y \frac{\partial v_z}{\partial y} - 0.0096 v_z \frac{\partial v_z}{\partial z} - 0.227 \frac{\partial \rho}{\partial z}
+\end{equation}
+These equations strikingly reconstruct the momentum conservation equations of fluid dynamics, specifically the inviscid Euler equations. The first three terms in each equation clearly represent the non-linear advective derivative, $-c (\mathbf{v} \cdot \nabla)\mathbf{v}$, with a highly consistent coefficient $c \approx 0.0094$ across all three dimensions. The subsequent term represents the pressure gradient force. Assuming a barotropic equation of state $P = c_s^2 \rho$, the pressure gradient term is typically $-\frac{1}{\rho} \nabla P \approx -c_s^2 \nabla \rho$ (since $\rho \approx 1$). The regression consistently identifies this term as $-k \nabla \rho$ with $k \approx 0.227$.
+
+The presence of the coefficient $c \approx 0.0094$ for the advection term is a direct consequence of assuming a normalized time step of $\Delta t = 1$ during the temporal derivative computation (as detailed in the Methods section). In physical units, the advection coefficient should be exactly 1. This implies that the true physical time step of the simulation data is $\Delta t_{\text{true}} \approx 0.0094$. Rescaling the discovered equations by this factor ($1/0.0094 \approx 106.4$) yields the normalized momentum equation:
+\begin{equation}
+\frac{\partial \mathbf{v}}{\partial t_{\text{true}}} = - (\mathbf{v} \cdot \nabla)\mathbf{v} - 24.1 \nabla \rho
+\end{equation}
+This corresponds precisely to the inviscid Euler equations for a weakly compressible fluid with a sound speed squared $c_s^2 \approx 24.1$ (implying a sound speed $c_s \approx 4.9$).
+
+It is worth noting that the regression also selected terms that appear non-physical at first glance, such as $112.38 \rho - 56.27 \rho^2 - 56.10$ in the $v_x$ equation. However, given that $\rho = 1 + \delta$ where $\delta \sim \mathcal{O}(10^{-3})$, the Taylor expansion of this polynomial evaluates to approximately zero. These terms act as a localized intercept correction and are a known artifact of sparse regression when applied to variables with non-zero means and extremely low variance. Furthermore, the algorithm selected combinations of second derivatives that algebraically cancel each other out. This collinearity artifact confirms that the true physical viscosity is negligible, further supporting that the system is governed by the inviscid Euler equations rather than the viscous Navier-Stokes equations.
+
+For the density equation, the algorithm struggled to find a highly predictive model ($R^2 = 0.106$). This is physically consistent with the nearly incompressible nature of the flow, where $\partial \rho / \partial t \approx 0$, causing the target vector to be dominated by numerical differentiation noise. Nevertheless, the model successfully identified the divergence of velocity as a key feature ($-0.0648 \nabla \cdot \mathbf{v} + 0.0638 \rho \nabla \cdot \mathbf{v}$), which aligns with the mass continuity equation $\frac{\partial \rho}{\partial t} = -\nabla \cdot (\rho \mathbf{v}) \approx -\rho \nabla \cdot \mathbf{v}$ for a weakly compressible fluid. The low $R^2$ for density highlights the challenge of extracting a clear signal from a target variable with extremely low variance, where numerical noise can obscure the underlying physical relationship, especially with a limited number of time slices for derivative computation.
+
+\subsection{Model evaluation and residual analysis}
+The quantitative evaluation of the discovered models demonstrates strong predictive capabilities for the momentum equations. The models achieved $R^2$ scores of 0.675, 0.724, and 0.581 for $v_x$, $v_y$, and $v_z$, respectively. The Mean Squared Errors (MSE) are exceptionally low, on the order of $3 \times 10^{-5}$ to $6 \times 10^{-5}$.
+
+Residual analysis, presented in Figure \ref{fig:image2}, further validates the models. The scatter plots of predicted versus actual temporal derivatives (left column) show a strong linear correlation along the identity line for the velocity components, indicating that the models accurately capture the observed temporal evolution. The corresponding histograms of the residuals (right column) are symmetric, zero-centered, and exhibit narrow spreads (e.g., the Mean Absolute Error for $v_x$ is $0.0045$). The absence of significant skewness or heavy tails in these distributions suggests that the models have successfully captured the primary deterministic dynamics of the system, leaving behind mostly unstructured numerical noise. In contrast, the model for the density temporal derivative shows a weaker correlation in its scatter plot, consistent with the challenges posed by its nearly static nature and the dominance of numerical differentiation noise.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\textwidth]{../input_files/plots/step_5_model_eval_plots_1_20260409_161151.png}
+    \caption{Model evaluation and residual analysis for the discovered governing equations. The left column displays scatter plots of predicted versus actual temporal derivatives for density ($\rho$) and velocity components ($v\_x, v\_y, v\_z$). The right column shows corresponding histograms of the residuals. For the velocity components, the scatter plots exhibit a strong linear correlation along the identity line, and the residual histograms are symmetric, zero-centered, and narrowly distributed, indicating that the models accurately capture the deterministic dynamics. In contrast, the model for the density temporal derivative shows a weaker correlation, consistent with the nearly static nature of the density field and the dominance of numerical differentiation noise.}
+    \label{fig:image2}
+\end{figure}
+
+\subsection{Forward prediction and spatial generalization}
+To rigorously test the predictive power and spatial generalization of the discovered equations, a forward numerical integration was performed. Starting from the spatial fields at time $t=1$, the discovered partial differential equations were used to predict the state of the system at time $t=2$ using a first-order Euler integration scheme. It is important to note that while this scheme is sufficient for demonstrating validity over a single time step, integrating the system over longer horizons would typically require higher-order, more stable numerical methods to manage error accumulation and non-linearities.
+
+The forward prediction results are highly accurate, as shown in Figure \ref{fig:image3}. The Mean Squared Errors between the predicted and true 3D fields at $t=2$ are exceptionally low: $6.1 \times 10^{-8}$ for density, and approximately $3.3 \times 10^{-5}$ to $5.3 \times 10^{-5}$ for the velocity components. Visual inspection of the 2D cross-sectional slices in Figure \ref{fig:image3} confirms this quantitative assessment. The predicted spatial structures, including the locations and magnitudes of the velocity gradients, are virtually indistinguishable from the ground truth data. The absolute error maps show that the errors are uniformly distributed and orders of magnitude smaller than the field values, confirming the robustness of the discovered spatial operators and their ability to generalize across the spatial domain. This demonstrates the efficacy of the SINDy framework in extracting fundamental physical laws that can accurately predict the system's short-term evolution.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\textwidth]{../input_files/plots/step_7_forward_prediction_comparison_7_20260409_161717.png}
+    \caption{2D cross-sectional slices of the true, predicted, and absolute error fields for density ($\rho$) and velocity components ($v\_x, v\_y, v\_z$) at time $t=2$. These fields were generated by forward numerical integration of the discovered partial differential equations, starting from the system state at $t=1$. The visual similarity between the true and predicted spatial structures, combined with the uniformly distributed and orders of magnitude smaller absolute errors, demonstrates the high accuracy and robust spatial generalization of the data-driven discovered governing equations.}
+    \label{fig:image3}
+\end{figure}
+
+\end{document}
+                

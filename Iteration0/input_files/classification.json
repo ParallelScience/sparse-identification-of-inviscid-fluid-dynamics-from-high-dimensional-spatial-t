@@ -1,0 +1,9 @@
+{
+  "primary_category": "physics.flu-dyn",
+  "secondary_categories": [
+    "physics.comp-ph",
+    "cs.LG",
+    "physics.data-an"
+  ],
+  "justification": "The paper focuses on identifying governing equations for fluid dynamics (physics.flu-dyn) using computational methods (physics.comp-ph) and sparse regression/machine learning techniques (cs.LG, physics.data-an)."
+}

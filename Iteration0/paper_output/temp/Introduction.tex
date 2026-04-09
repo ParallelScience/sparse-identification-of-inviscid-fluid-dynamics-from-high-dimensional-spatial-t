@@ -1,0 +1,18 @@
+\documentclass[twocolumn]{aastex631}
+
+\usepackage{amsmath}
+\usepackage{multirow}
+\usepackage{natbib}
+\usepackage{graphicx} 
+\usepackage{aas_macros}
+
+\begin{document}
+
+A central goal in scientific inquiry is to uncover the mathematical laws that govern the evolution of complex systems. Partial differential equations (PDEs) are the cornerstone for describing phenomena across diverse fields, from fluid dynamics to biological processes, by capturing their intricate spatial and temporal dependencies. However, deriving these equations from first principles can be intractable when underlying mechanisms are unknown, too complex to model explicitly, or when only high-dimensional observational data is available. The proliferation of high-resolution spatial-temporal datasets, coupled with advances in data-driven modeling, offers a promising alternative: inferring governing equations directly from system behavior. This paradigm shift presents a significant challenge: how to extract concise, interpretable, and predictive mathematical models from vast, often noisy, spatial-temporal data. This study addresses this challenge within the context of a three-dimensional fluid system, where the objective is to discover the underlying partial differential equations that govern its evolution from high-dimensional observational data.
+
+Our methodology leverages the Sparse Identification of Nonlinear Dynamics (SINDy) framework, a powerful data-driven approach designed to discover governing equations from observed data. We begin by processing the provided dataset, which consists of ten time slices of four variables (density and three velocity components) on a $128^3$ periodic grid. From this high-resolution spatial-temporal data, we accurately compute spatial and temporal derivatives using second-order central finite differences. A comprehensive library of potential candidate terms is then constructed, encompassing polynomial combinations of the system variables and their spatial derivatives. The SINDy algorithm, optimized using criteria such as the Bayesian Information Criterion (BIC), is subsequently applied to this library to systematically identify the most parsimonious set of terms that accurately describe the temporal evolution of each variable. This approach inherently promotes models that are both accurate and simple, leading to physically interpretable equations.
+
+Through this approach, we aim to uncover the partial differential equations governing the evolution of density and the three velocity components. For the velocity components, we anticipate identifying equations characteristic of momentum conservation, including non-linear advective terms and pressure gradient terms. For the density, we expect to find terms related to mass conservation, such as the divergence of velocity. The discovered models are rigorously evaluated for their quantitative performance, including R-squared values and mean squared errors, and their ability to accurately predict the system's short-term forward evolution. This work demonstrates the efficacy of sparse regression techniques in extracting fundamental physical laws from complex, high-dimensional spatial-temporal data, even when faced with limitations such as temporal sparsity and inherent numerical noise. Our findings contribute to the broader effort of developing robust, data-driven methodologies for scientific discovery, offering a pathway to understanding and predicting the behavior of complex systems where traditional modeling approaches face significant hurdles.
+
+\end{document}
+                

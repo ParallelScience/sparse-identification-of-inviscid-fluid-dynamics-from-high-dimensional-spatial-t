@@ -1,0 +1,97 @@
+
+###### PROMPT BEGINS ########
+Human: You are a scientific paper classifier. Your task is to determine the most appropriate top-level arXiv archive for the following paper.
+
+**Paper Title:** Sparse Identification of Inviscid Fluid Dynamics from High-Dimensional Spatial-Temporal Data
+
+**Abstract:** Understanding the underlying physical laws governing complex spatial-temporal systems from observational data is a fundamental challenge in science and engineering. This study addresses this challenge by employing a data-driven approach to discover the governing partial differential equations (PDEs) of a three-dimensional fluid system. We utilized a dataset comprising ten time slices of four variables (density and three velocity components) on a $128^3$ periodic grid. Our methodology involved computing spatial and temporal derivatives using second-order central finite differences, constructing a comprehensive feature library of polynomial and derivative terms, and applying the Sparse Identification of Nonlinear Dynamics (SINDy) framework, optimized using the Bayesian Information Criterion (BIC). For the velocity components, the analysis identified equations containing non-linear advective terms and pressure gradient terms, with consistent coefficients across dimensions. These coefficients enabled the determination of a physical time step and subsequent rescaling of the equations. For the density equation, which exhibited extremely low temporal variance, the model identified terms related to the divergence of velocity, despite challenges from numerical noise. The discovered models demonstrated strong quantitative performance, with high R-squared values and low mean squared errors for the velocity equations, and exhibited excellent short-term forward predictive capabilities, accurately reproducing the system's spatial evolution over one time step. These findings highlight the efficacy of sparse regression techniques in extracting fundamental physical laws from high-dimensional spatial-temporal data, despite limitations imposed by the dataset's temporal sparsity and inherent numerical noise.
+
+**Archives:**
+- astro-ph: Astrophysics — cosmology, galaxies, stellar physics, planetary science, high-energy astrophysics, instrumentation
+- cond-mat: Condensed Matter — materials science, superconductivity, quantum gases, soft matter, statistical mechanics
+- cs: Computer Science — AI, machine learning, NLP, computer vision, algorithms, networking, security, software
+- econ: Economics — econometrics, general economics, theoretical economics
+- eess: Electrical Engineering and Systems Science — signal processing, image/video processing, audio/speech, control
+- gr-qc: General Relativity and Quantum Cosmology — gravitational physics, gravitational waves, black holes
+- hep-ex: High Energy Physics - Experiment — particle physics experiments, collider results
+- hep-lat: High Energy Physics - Lattice — lattice field theory, lattice QCD
+- hep-ph: High Energy Physics - Phenomenology — theoretical particle physics connected to experiment
+- hep-th: High Energy Physics - Theory — string theory, quantum field theory, supersymmetry
+- math: Mathematics — algebra, geometry, topology, analysis, probability, number theory, optimization
+- math-ph: Mathematical Physics — mathematical methods for physics problems
+- nlin: Nonlinear Sciences — chaos, pattern formation, solitons, integrable systems, self-organization
+- nucl-ex: Nuclear Experiment — experimental nuclear physics
+- nucl-th: Nuclear Theory — nuclear structure theory, hadron models, neutron stars
+- physics: Physics (General) — classical, computational, fluid dynamics, optics, plasma, applied, biological, chemical physics
+- q-bio: Quantitative Biology — biomolecules, genomics, neuroscience, populations, quantitative methods
+- q-fin: Quantitative Finance — computational finance, portfolio management, risk, pricing, trading
+- quant-ph: Quantum Physics — quantum information, computation, entanglement, foundations, optics
+- stat: Statistics — methodology, applications, machine learning (with statistical grounding), computation
+
+Select the single most appropriate archive for this paper. If the paper spans multiple fields, choose the one where the paper makes its primary contribution.
+
+###### PROMPT ENDS ########
+
+archive='physics' justification='The paper focuses on the computational identification of governing equations for fluid dynamics, which falls directly under the scope of computational fluid dynamics within the physics archive.'
+###### PROMPT BEGINS ########
+Human: You are a scientific paper classifier. You have already determined that this paper belongs to the **physics** archive on arXiv. Now select the specific subcategory.
+
+**Paper Title:** Sparse Identification of Inviscid Fluid Dynamics from High-Dimensional Spatial-Temporal Data
+
+**Abstract:** Understanding the underlying physical laws governing complex spatial-temporal systems from observational data is a fundamental challenge in science and engineering. This study addresses this challenge by employing a data-driven approach to discover the governing partial differential equations (PDEs) of a three-dimensional fluid system. We utilized a dataset comprising ten time slices of four variables (density and three velocity components) on a $128^3$ periodic grid. Our methodology involved computing spatial and temporal derivatives using second-order central finite differences, constructing a comprehensive feature library of polynomial and derivative terms, and applying the Sparse Identification of Nonlinear Dynamics (SINDy) framework, optimized using the Bayesian Information Criterion (BIC). For the velocity components, the analysis identified equations containing non-linear advective terms and pressure gradient terms, with consistent coefficients across dimensions. These coefficients enabled the determination of a physical time step and subsequent rescaling of the equations. For the density equation, which exhibited extremely low temporal variance, the model identified terms related to the divergence of velocity, despite challenges from numerical noise. The discovered models demonstrated strong quantitative performance, with high R-squared values and low mean squared errors for the velocity equations, and exhibited excellent short-term forward predictive capabilities, accurately reproducing the system's spatial evolution over one time step. These findings highlight the efficacy of sparse regression techniques in extracting fundamental physical laws from high-dimensional spatial-temporal data, despite limitations imposed by the dataset's temporal sparsity and inherent numerical noise.
+
+**Methods (if available):** \subsection{Dataset}
+The dataset utilized in this study comprises ten discrete time slices of a three-dimensional fluid system. The system is defined on a $128^3$ periodic grid, with a spatial resolution of $\Delta x = \Delta y = \Delta z = 1/128$. Each time slice contains four primary scalar fields: density ($\rho$) and the three components of velocity ($v_x, v_y, v_z$). The raw data was loaded from a NumPy array with dimensions $(10, 4, 128, 128, 128)$, corresponding to (time, variables, x-dimension, y-dimension, z-dimension).
+
+\subsection{Data preprocessing and derivative computation}
+To prepare the data for equation discovery, spatial and temporal derivatives were computed for each variable. For spatial derivatives, a second-order central finite difference scheme was employed, accounting for the periodic boundary conditions of the grid. This involved calculating first-order derivatives (e.g., $\partial \rho / \partial x$, $\partial v_x / \partial y$) and second-order derivatives (e.g., $\partial^2 \rho / \partial x^2$, $\partial^2 v_x / \partial y^2$, including mixed derivatives) for all four variables. Additionally, common physical operators such as the divergence of velocity ($\nabla \cdot \mathbf{v} = \partial v_x / \partial x + \partial v_y / \partial y + \partial v_z / \partial z$) and the Laplacian ($\nabla^2 \phi = \partial^2 \phi / \partial x^2 + \partial^2 \phi / \partial y^2 + \partial^2 \phi / \partial z^2$) were derived.
+
+Temporal derivatives for each variable ($\partial \rho / \partial t, \partial v_x / \partial t, \partial v_y / \partial t, \partial v_z / \partial t$) were computed using a second-order central finite difference scheme across the available time slices. Due to the use of central differences, the first and last time slices were excluded from the temporal derivative computation, resulting in eight usable time points for the target variables. As the physical time step ($\Delta t$) between slices was not provided, it was initially assumed to be $\Delta t = 1$. The coefficients discovered by the regression algorithm were subsequently rescaled by the true physical time step, which was implicitly determined from the identified equations.
+
+\subsection{Feature library construction}
+A comprehensive library of candidate terms, denoted as $\mathbf{\Theta}$, was constructed to represent potential components of the governing partial differential equations. This library included:
+\begin{itemize}
+    \item The original variables: $\rho, v_x, v_y, v_z$.
+    \item All computed first-order and second-order spatial derivatives.
+    \item Polynomial terms up to the second degree, such as $\rho^2, v_x^2, v_x v_y$.
+    \item Non-linear cross-terms, including advection terms (e.g., $v_x \partial v_x / \partial x, v_y \partial v_x / \partial y, v_z \partial v_x / \partial z$) and divergence couplings (e.g., $\rho \nabla \cdot \mathbf{v}$).
+\end{itemize}
+For each spatial point and each usable time slice, the values of these candidate features were flattened into rows of the feature matrix $\mathbf{\Theta}$. Correspondingly, the computed temporal derivatives for each variable were flattened into a target vector $\dot{\mathbf{X}}$. The columns of the feature matrix $\mathbf{\Theta}$ were scaled to ensure numerical stability and fair application of regularization during the sparse regression process.
+
+\subsection{Sparse identification of nonlinear dynamics}
+The Sparse Identification of Nonlinear Dynamics (SINDy) framework was employed to discover the governing equations for each of the four variables. This involved applying sparse regression to identify the most parsimonious set of terms from the constructed feature library that best describe the temporal evolution of each variable. The SINDy algorithm was implemented using Ridge regression with iterative hard thresholding. For each target variable ($\partial \rho / \partial t, \partial v_x / \partial t, \partial v_y / \partial t, \partial v_z / \partial t$), the algorithm systematically explored different levels of sparsity by varying a regularization parameter. The optimal model for each variable was selected by minimizing the Bayesian Information Criterion (BIC), which balances model fit with model complexity, favoring simpler models that adequately explain the data.
+
+\subsection{Model evaluation and forward prediction}
+The performance of the discovered equations was rigorously evaluated using several quantitative metrics. The Coefficient of Determination ($R^2$) was used to quantify the proportion of variance in the temporal derivative explained by the model, while the Mean Squared Error (MSE) measured the average magnitude of the prediction errors. Residual analysis was also performed, including scatter plots of predicted versus actual temporal derivatives and histograms of the residuals, to assess the models' fit and identify any systematic biases.
+
+To test the predictive power and spatial generalization of the discovered equations, a forward numerical integration was performed. Starting from the spatial fields at time $t=1$, the discovered partial differential equations were used to predict the state of the system at time $t=2$. A first-order Euler integration scheme was utilized for this prediction. The predicted spatial fields were then quantitatively compared against the true data at $t=2$ using MSE, and qualitatively assessed through visual inspection of 2D cross-sectional slices and absolute error maps.
+
+**Available subcategories in physics:**
+- physics.acc-ph: Accelerator Physics — Accelerator theory and simulation. Accelerator technology. Accelerator experiments. Beam physics, beam dynamics.
+- physics.ao-ph: Atmospheric and Oceanic Physics — Atmospheric and oceanic physics and physical chemistry, biogeophysics, and climate science.
+- physics.app-ph: Applied Physics — Applications of physics to new technology, including electronic devices, optics, photonics, energy harvesting.
+- physics.atm-clus: Atomic and Molecular Clusters — Atomic and molecular clusters, nanoparticles: geometric, electronic, optical, chemical properties.
+- physics.atom-ph: Atomic Physics — Atomic and molecular structure, spectra, collisions, and data. Atoms and molecules in external fields, precision measurements.
+- physics.bio-ph: Biological Physics — Molecular biophysics, cellular biophysics, neurological biophysics, membrane biophysics, single-molecule physics.
+- physics.chem-ph: Chemical Physics — Experimental, computational, and theoretical physics of atoms, molecules, and clusters involving chemical processes.
+- physics.class-ph: Classical Physics — Newtonian and relativistic dynamics; many particle systems; planetary motions; pendulums; acoustics; thermodynamics.
+- physics.comp-ph: Computational Physics — All aspects of computational science applied to physics, numerical methods, simulation, high-performance computing.
+- physics.data-an: Data Analysis, Statistics and Probability — Methods, software and hardware for physics data analysis: data processing and storage, statistical methods.
+- physics.ed-ph: Physics Education — Report of results of a research study, laboratory experience, assessment or classroom practice in physics education.
+- physics.flu-dyn: Fluid Dynamics — Turbulence, instabilities, incompressible/compressible flows, reacting flows, multiphase flows.
+- physics.gen-ph: General Physics — General physics topics not fitting other physics categories.
+- physics.geo-ph: Geophysics — Atmospheric physics. Biogeosciences. Computational geophysics. Seismology, tectonics, volcanology.
+- physics.hist-ph: History and Philosophy of Physics — History and philosophy of all branches of physics, astrophysics, and cosmology.
+- physics.ins-det: Instrumentation and Detectors — Instrumentation and detectors for research in natural science, including optical, molecular, nuclear, and particle physics.
+- physics.med-ph: Medical Physics — Radiation therapy. Radiation dosimetry. Biomedical imaging modelling. Reconstruction, image processing.
+- physics.optics: Optics — Adaptive, astronomical, fiber, quantum, and laser optics. Nonlinear optics, optical materials.
+- physics.plasm-ph: Plasma Physics — Fundamental plasma physics. Magnetically confined plasmas. High energy density plasmas. Plasma diagnostics.
+- physics.pop-ph: Popular Physics — Popular physics topics and science communication.
+- physics.soc-ph: Physics and Society — Structure, dynamics and collective behavior of societies and groups. Quantitative analysis of social networks.
+- physics.space-ph: Space Physics — Space plasma physics. Heliophysics. Space weather. Planetary magnetospheres, ionospheres, radiation belts.
+
+Select one primary subcategory and up to 3 secondary subcategories (from any archive) that also apply. The primary must be from the list above. Secondary categories may come from any arXiv category if the paper is interdisciplinary.
+
+###### PROMPT ENDS ########
+
+primary_category='physics.flu-dyn' secondary_categories=['physics.comp-ph', 'cs.LG', 'physics.data-an'] justification='The paper focuses on identifying governing equations for fluid dynamics (physics.flu-dyn) using computational methods (physics.comp-ph) and sparse regression/machine learning techniques (cs.LG, physics.data-an).'

@@ -1,0 +1,59 @@
+\documentclass[twocolumn]{aastex631}
+
+\usepackage{amsmath}
+\usepackage{multirow}
+\usepackage{natbib}
+\usepackage{graphicx} 
+\usepackage{aas_macros}
+
+\begin{document}
+
+% Auto-generated figures file
+% \usepackage{graphicx}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\textwidth]{../input_files/plots/step_2_field_slices_1_20260409_160444.png}
+    \caption{This figure presents 2D cross-sectional slices of the density ($\rho$) and velocity components ($v\_x, v\_y, v\_z$) at $z=L/2$ and time index 1. The density field is nearly uniform, with values tightly clustered around 1.0, visually confirming the system's weakly compressible nature. The velocity components display spatially varying patterns with both positive and negative values, consistent with their zero-mean distributions and larger relative fluctuations, providing a visual representation of the system's characteristics identified during initial exploratory data analysis.}
+    \label{fig:image4}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\textwidth]{../input_files/plots/step_2_histograms_3_20260409_160444.png}
+    \caption{Histograms illustrating the distributions of the primary scalar fields and their temporal derivatives. The top row shows that the density ($\rho$) is tightly clustered around 1.0, consistent with a nearly incompressible fluid, while the velocity components ($v\_x, v\_y, v\_z$) exhibit symmetric, zero-mean distributions. The bottom row presents the temporal derivatives, where $\partial \rho / \partial t$ is narrowly distributed around zero, highlighting its extremely low variance and the signal-to-noise challenge for regression. In contrast, the temporal derivatives of the velocity components show broader, symmetric distributions, representing the dynamic targets for the discovered governing equations.}
+    \label{fig:image1}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\textwidth]{../input_files/plots/step_2_spatial_means_timeseries_4_20260409_160444.png}
+    \caption{The plot displays the spatial means of the primary scalar fields and their temporal derivatives over time. The upper panel shows that the mean density ($\rho$) remains constant at 1.0, while the mean velocity components ($v\_x, v\_y, v\_z$) are consistently zero, confirming the strict conservation of global mass and momentum in the system. The lower panel illustrates the spatial means of the temporal derivatives. It reveals that the mean temporal derivative of density ($\partial \rho / \partial t$) is negligible, indicating a nearly static density field. The temporal derivatives of the velocity components ($\partial v\_x / \partial t, \partial v\_y / \partial t, \partial v\_z / \partial t$) also exhibit very small magnitudes, on the order of $10^{-6}$, suggesting a slowly evolving system. This extremely low variance in the temporal derivatives, particularly for density, highlights a significant signal-to-noise challenge for subsequent regression tasks.}
+    \label{fig:image5}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\textwidth]{../input_files/plots/step_2_temporal_derivative_slices_2_20260409_160444.png}
+    \caption{This figure displays 2D cross-sectional slices of the temporal derivatives for density ($\partial \rho / \partial t$) and the three velocity components ($\partial v\_x / \partial t$, $\partial v\_y / \partial t$, $\partial v\_z / \partial t$) at $z=L/2$ and time index 1. The plot visually confirms that the temporal derivative of density is orders of magnitude smaller than those of the velocity components, with a maximum magnitude of approximately $6 \times 10^{-4}$ compared to $2 \times 10^{-2}$ to $3 \times 10^{-2}$ for velocities. This stark difference highlights the nearly static nature of the density field and the significant signal-to-noise challenge for its regression, while the velocity fields exhibit more pronounced temporal evolution, consistent with the successful discovery of their governing equations.}
+    \label{fig:image0}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\textwidth]{../input_files/plots/step_5_model_eval_plots_1_20260409_161151.png}
+    \caption{Model evaluation and residual analysis for the discovered governing equations. The left column displays scatter plots of predicted versus actual temporal derivatives for density ($\rho$) and velocity components ($v\_x, v\_y, v\_z$). The right column shows corresponding histograms of the residuals. For the velocity components, the scatter plots exhibit a strong linear correlation along the identity line, and the residual histograms are symmetric, zero-centered, and narrowly distributed, indicating that the models accurately capture the deterministic dynamics. In contrast, the model for the density temporal derivative shows a weaker correlation, consistent with the nearly static nature of the density field and the dominance of numerical differentiation noise.}
+    \label{fig:image2}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.5\textwidth]{../input_files/plots/step_7_forward_prediction_comparison_7_20260409_161717.png}
+    \caption{2D cross-sectional slices of the true, predicted, and absolute error fields for density ($\rho$) and velocity components ($v\_x, v\_y, v\_z$) at time $t=2$. These fields were generated by forward numerical integration of the discovered partial differential equations, starting from the system state at $t=1$. The visual similarity between the true and predicted spatial structures, combined with the uniformly distributed and orders of magnitude smaller absolute errors, demonstrates the high accuracy and robust spatial generalization of the data-driven discovered governing equations.}
+    \label{fig:image3}
+\end{figure}
+
+
+
+\end{document}
+                

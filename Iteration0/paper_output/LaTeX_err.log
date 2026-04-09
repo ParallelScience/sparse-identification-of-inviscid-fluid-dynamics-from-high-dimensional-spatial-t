@@ -1,0 +1,21 @@
+LaTeX Compilation Errors Found:
+
+! Undefined control sequence.
+<recently read> \textbfInference
+
+l.24     \item \textbfInference
+of Physical Parameters:} Beyond identifying ...
+
+? ! Extra }, or forgotten \endgroup.
+l.24 ... \textbfInference of Physical Parameters:}
+Beyond identifying equati...
+
+?
+
+! Emergency stop.
+l.24
+
+No pages of output.
+Transcript written on Conclusions.log.
+---- STDERR ----
+
